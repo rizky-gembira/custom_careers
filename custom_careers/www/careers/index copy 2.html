@@ -1,0 +1,112 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<div class="container my-5">
+    <h1 class="mb-4">Lowongan Pekerjaan</h1>
+
+    <!-- SEARCH & FILTER -->
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <input
+                type="text"
+                name="q"
+                class="form-control"
+                placeholder="Cari posisi..."
+                value="{{ search or '' }}"
+            >
+        </div>
+
+        <div class="col-md-3">
+            <select name="department" class="form-select">
+                <option value="">Semua Department</option>
+                {% for dept in departments %}
+                    <option value="{{ dept }}"
+                        {% if dept == selected_department %}selected{% endif %}
+                    >
+                        {{ dept }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <select name="area" class="form-select">
+                <option value="">Semua Area</option>
+                {% for a in areas %}
+                    <option value="{{ a }}"
+                        {% if a == selected_area %}selected{% endif %}
+                    >
+                        {{ a }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">
+                Filter
+            </button>
+        </div>
+    </form>
+
+    <!-- JOB LIST -->
+    {% if jobs %}
+        <div class="row">
+            {% for job in jobs %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <!-- TITLE -->
+                            <div class="mb-2">
+                                <h5 class="card-title mb-1">
+                                    {{ job.job_title }}
+                                </h5>
+
+                                {% if job.is_closed %}
+                                    <span class="badge bg-secondary">Closed</span>
+                                {% else %}
+                                    <span class="badge bg-success">Open</span>
+                                {% endif %}
+                            </div>
+
+                            <!-- META INFO -->
+                            <div class="row small text-muted mb-3">
+                                <div class="col-6">
+                                    <strong>Department</strong><br>
+                                    {{ job.department or "-" }}
+                                </div>
+                                <div class="col-6">
+                                    <strong>Area</strong><br>
+                                    {{ job.area or "-" }}
+                                </div>
+                            </div>
+
+                            <!-- EXTRA INFO -->
+                            <div class="small mb-3">
+                                <div><strong>Gaji:</strong> {{ job.salary }}</div>
+                                <div><strong>Sisa Hari:</strong> {{ job.remaining_text }}</div>
+                                <div><strong>Pelamar:</strong> {{ job.applicant_count }}</div>
+                            </div>
+
+                            <!-- ACTION -->
+                            {% if job.route and not job.is_closed %}
+                                <div class="mt-auto">
+                                    <a href="/{{ job.route }}" class="btn btn-outline-primary w-100">
+                                        Lihat Detail
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">
+            Tidak ada lowongan yang sesuai dengan filter.
+        </p>
+    {% endif %}
+</div>
+
+{% endblock %}

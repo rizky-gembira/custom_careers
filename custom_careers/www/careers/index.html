@@ -1,0 +1,230 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<div class="container my-5">
+    <h1 class="mb-4">Lowongan Pekerjaan</h1>
+    <p class="text-muted mb-4">
+        Temukan peluang karir terbaik di Gembira Group. Kami membuka lowongan untuk berbagai posisi dengan benefit menarik dan lingkungan kerja yang mendukung pengembangan karir Anda.
+    </p>
+
+    <!-- SEARCH & FILTER -->
+    <form method="get" class="row g-3 mb-4" id="career-filter-form">
+
+        <!-- Cari Posisi (MANUAL SUBMIT) -->
+        <div class="col-12 col-md-4">
+            <input
+                type="text"
+                name="q"
+                class="form-control"
+                placeholder="Cari posisi..."
+                value="{{ search or '' }}"
+            >
+        </div>
+
+        <!-- Department (AUTO SUBMIT) -->
+        <div class="col-6 col-md-3">
+            <select
+                name="department"
+                class="form-select"
+                onchange="this.form.submit()"
+            >
+                <option value="">Semua Department</option>
+                {% for dept in departments %}
+                    <option value="{{ dept }}"
+                        {% if dept == selected_department %}selected{% endif %}
+                    >
+                        {{ dept }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Area (AUTO SUBMIT) -->
+        <div class="col-6 col-md-3">
+            <select
+                name="area"
+                class="form-select"
+                onchange="this.form.submit()"
+            >
+                <option value="">Semua Area</option>
+                {% for a in areas %}
+                    <option value="{{ a }}"
+                        {% if a == selected_area %}selected{% endif %}
+                    >
+                        {{ a }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Sort (AUTO SUBMIT) -->
+        <div class="col-12 col-md-2">
+            <select
+                name="sort"
+                class="form-select"
+                onchange="this.form.submit()"
+            >
+                <option value="">Urutkan</option>
+
+                <option value="closing_soon"
+                    {% if selected_sort == "closing_soon" %}selected{% endif %}
+                >
+                    Segera Berakhir
+                </option>
+
+                <option value="salary_desc"
+                    {% if selected_sort == "salary_desc" %}selected{% endif %}
+                >
+                    Gaji Tertinggi
+                </option>
+
+                <option value="salary_asc"
+                    {% if selected_sort == "salary_asc" %}selected{% endif %}
+                >
+                    Gaji Terendah
+                </option>
+            </select>
+        </div>
+
+
+
+    </form>
+
+    <!-- JOB LIST -->
+    {% if jobs %}
+        <div class="row">
+            {% for job in jobs %}
+                <div class="col-12 col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+
+                            <!-- TITLE -->
+                            <div class="mb-2">
+                                <h5 class="card-title mb-1">
+                                    {{ job.job_title }}
+                                </h5>
+
+                                {% if job.remaining_days <= 3 %}
+                                    <span class="badge bg-warning text-dark">
+                                        Segera Ditutup
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-success">
+                                        Open
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- META -->
+                            <div class="row small text-muted mb-3">
+                                <div class="col-6">
+                                    <strong>Department</strong><br>
+                                    {{ job.department or "-" }}
+                                </div>
+                                <div class="col-6">
+                                    <strong>Area</strong><br>
+                                    {{ job.area or "-" }}
+                                </div>
+                            </div>
+
+                            <!-- INFO -->
+                            <div class="small mb-3">
+                                <div><strong>Gaji:</strong> {{ job.salary }}</div>
+                                <div><strong>Sisa Hari:</strong> {{ job.remaining_text }}</div>
+                                <div><strong>Pelamar:</strong> {{ job.applicant_count }}</div>
+                            </div>
+
+                            <!-- BENEFIT LINK -->
+                            <div class="mb-2">
+                                <a href="#"
+                                class="text-decoration-none small"
+                                data-toggle="modal"
+                                data-target="#benefitModal">
+                                    🎁 <strong>Lihat Benefit Gembira Group</strong>
+                                </a>
+                            </div>
+
+                            <!-- ACTION -->
+                            {% if job.route %}
+                                <div class="mt-auto">
+                                    <a href="/{{ job.route }}" class="btn btn-outline-primary w-100">
+                                        Lihat Detail
+                                    </a>
+                                </div>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">
+            Tidak ada lowongan yang sesuai dengan filter.
+        </p>
+    {% endif %}
+</div>
+
+
+<!-- BENEFIT MODAL -->
+<div class="modal fade" id="benefitModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    🎁 Keuntungan Bergabung dengan Gembira Group
+                </h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+
+            <div class="modal-body">
+                <ul class="list-group list-group-flush small">
+
+                    <li class="list-group-item">📄 Antar berkas langsung interview</li>
+                    <li class="list-group-item">💰 Gaji di atas rata-rata / UMP + Insentif (Sales)</li>
+                    <li class="list-group-item">📈 Jenjang karir yang jelas</li>
+                    <li class="list-group-item">🏠 Fasilitas tempat tinggal</li>
+                    <li class="list-group-item">🩺 Tunjangan kesehatan</li>
+                    <li class="list-group-item">🚑 Biaya darurat GRATIS</li>
+
+                    <li class="list-group-item">
+                        🏆 <strong>Gembira Reward</strong><br>
+                        <span class="text-muted">
+                            Progress terbaik, paling disiplin, penjualan terbanyak,
+                            loyalty 15 & 25 tahun, dan masih banyak lagi
+                        </span>
+                    </li>
+
+                    <li class="list-group-item">🤝 Gembira Team Building</li>
+                    <li class="list-group-item">🎁 THR minimal 3 bulan</li>
+                    <li class="list-group-item">📱 Tunjangan pulsa</li>
+                    <li class="list-group-item">🛍️ Harga khusus karyawan</li>
+                    <li class="list-group-item">
+                        👶⚰️ <strong>Lahir sampai meninggal dibiayai Gembira</strong>
+                    </li>
+                    <li class="list-group-item">
+                        🔗 Share lowongan dengan rekan
+                        <span class="text-muted">(laundry, kost, dll)</span>
+                    </li>
+
+                </ul>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary w-100" data-dismiss="modal">
+                    Tutup
+                </button>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

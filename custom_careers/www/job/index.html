@@ -1,0 +1,21 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<div class="container my-5">
+    <a href="/careers" class="btn btn-light mb-4">
+        ← Kembali ke Lowongan
+    </a>
+
+    <h1 class="mb-3">{{ job.job_title }}</h1>
+
+    <p class="text-muted mb-4">
+        Department: {{ job.department or "-" }}
+    </p>
+
+    <div class="job-description">
+        {{ job.description or "Deskripsi belum tersedia." }}
+    </div>
+</div>
+
+{% endblock %}
